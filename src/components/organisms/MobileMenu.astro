@@ -24,7 +24,7 @@ const socialLinkEntries = Object.entries(SOCIAL_LINKS) as [
   id={id}
   aria-label="Menu"
   data-mobile-menu
-  class="fixed inset-0 -z-10 m-0 size-full max-h-none max-w-none overflow-y-auto border-0 bg-background pt-24 pb-4 text-foreground max-lg:open:flex lg:hidden"
+  class="fixed inset-0 -z-10 m-0 size-full max-h-none max-w-none overflow-y-auto border-0 bg-background pt-24 pb-4 text-foreground open:flex"
 >
   <div class="site-container flex flex-1 flex-col gap-8">
     <nav aria-label="Mobile">
@@ -68,10 +68,11 @@ const socialLinkEntries = Object.entries(SOCIAL_LINKS) as [
 </dialog>
 
 <script>
-  const hiddenMenuObserver = new ResizeObserver((entries) => {
+  const hiddenToggleObserver = new ResizeObserver((entries) => {
     entries.forEach(({ target }) => {
-      if (target instanceof HTMLDialogElement && !target.checkVisibility()) {
-        closeMenu(target, { restoreFocus: false });
+      const menu = getMenuFor(target);
+      if (menu?.open && !target.checkVisibility()) {
+        closeMenu(menu, { restoreFocus: false });
       }
     });
   });
@@ -100,9 +101,11 @@ const socialLinkEntries = Object.entries(SOCIAL_LINKS) as [
   }
 
   function openMenu(menu: HTMLDialogElement) {
+    const toggle = getToggleFor(menu);
+
     menu.show();
-    hiddenMenuObserver.observe(menu);
-    getToggleFor(menu)?.setAttribute('aria-expanded', 'true');
+    if (toggle) hiddenToggleObserver.observe(toggle);
+    toggle?.setAttribute('aria-expanded', 'true');
     setPageInert(menu, true);
     menu.querySelector('a')?.focus();
   }
@@ -111,7 +114,7 @@ const socialLinkEntries = Object.entries(SOCIAL_LINKS) as [
     const toggle = getToggleFor(menu);
 
     menu.close();
-    hiddenMenuObserver.unobserve(menu);
+    if (toggle) hiddenToggleObserver.unobserve(toggle);
     toggle?.setAttribute('aria-expanded', 'false');
     setPageInert(menu, false);
     if (restoreFocus) toggle?.focus();

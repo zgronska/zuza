@@ -133,4 +133,39 @@ const pageTransition: TransitionAnimationPair = {
   document.addEventListener('astro:after-swap', () => {
     document.documentElement.dataset.clientNavigated = '';
   });
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+
+      const link = event.target.closest('a');
+      if (!link || (link.target && link.target !== '_self')) return;
+
+      const url = new URL(link.href, location.href);
+      const isSamePage =
+        url.origin === location.origin &&
+        url.pathname === location.pathname &&
+        url.search === location.search &&
+        !url.hash;
+      if (!isSamePage) return;
+
+      event.preventDefault();
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion.matches ? 'instant' : 'smooth',
+      });
+    },
+    { capture: true },
+  );
 </script>

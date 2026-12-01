@@ -1,6 +1,7 @@
 @layer base {
   :root {
     @apply scheme-light;
+    scrollbar-gutter: stable;
   }
 
   [data-theme='dark'] {
