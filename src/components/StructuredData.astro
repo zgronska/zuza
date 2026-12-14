@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import headshot from '../assets/headshot.jpg';
+import headshot from '../assets/headshot.png';
 import { SITE_AUTHOR, SITE_JOB_TITLE, SOCIAL_LINKS } from '../consts';
 
 // schema.org Person + WebSite, so search engines can tie the site to Zuza.
@@ -9,7 +9,7 @@ const siteUrl = new URL('/', Astro.site).href;
 const currentJob = (await getCollection('work')).find(
   ({ data }) => data.current,
 );
-const photo = await getImage({ src: headshot, width: 640, format: 'jpg' });
+const photo = await getImage({ src: headshot, width: 640, format: 'png' });
 
 const schema = {
   '@context': 'https://schema.org',
